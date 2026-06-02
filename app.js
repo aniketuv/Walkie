@@ -14,6 +14,7 @@ const CHANNEL_COUNT = 22;
 const VOL_BAR_COUNT = 12;
 const GRILLE_DOTS   = 90;
 const SIGNAL_BAR_IDS = ['sb1', 'sb2', 'sb3', 'sb4'];
+const AudioContextClass = window.AudioContext || window.webkitAudioContext;
 
 // ------------------------------------------------------------------
 // State
@@ -30,6 +31,7 @@ let channel       = 7;
 let isConnected   = false;
 let isPTT         = false;
 let broadcastCh   = null;
+let pointerId     = null;
 
 // ------------------------------------------------------------------
 // DOM references
@@ -184,7 +186,8 @@ function updateVolMeter(level) {
 // ------------------------------------------------------------------
 
 function startLocalAnalysis(stream) {
-  if (!audioCtx) audioCtx = new AudioContext();
+  if (!AudioContextClass) return;
+  if (!audioCtx) audioCtx = new AudioContextClass();
   const source = audioCtx.createMediaStreamSource(stream);
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 256;
@@ -207,7 +210,8 @@ function startLocalAnalysis(stream) {
 }
 
 function startRemoteAnalysis(stream) {
-  const remoteCtx      = new AudioContext();
+  if (!AudioContextClass) return;
+  const remoteCtx      = new AudioContextClass();
   const src            = remoteCtx.createMediaStreamSource(stream);
   const remoteAnalyser = remoteCtx.createAnalyser();
   remoteAnalyser.fftSize = 256;
@@ -251,6 +255,9 @@ async function startPTT() {
 
   if (!localStream) {
     try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('getUserMedia is not available in this browser/context');
+      }
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       startLocalAnalysis(localStream);
     } catch (err) {
@@ -303,9 +310,30 @@ function changeChannel(direction) {
 // ------------------------------------------------------------------
 
 function copyRoomCode() {
-  navigator.clipboard.writeText(myCode)
-    .then(() => log('Room code copied to clipboard.', 'success'))
-    .catch(() => log(`Copy failed — your code is: ${myCode}`, 'warn'));
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(myCode)
+      .then(() => log('Room code copied to clipboard.', 'success'))
+      .catch(() => fallbackCopyRoomCode());
+    return;
+  }
+  fallbackCopyRoomCode();
+}
+
+function fallbackCopyRoomCode() {
+  const input = document.createElement('input');
+  input.value = myCode;
+  input.style.position = 'fixed';
+  input.style.top = '-9999px';
+  document.body.appendChild(input);
+  input.select();
+  try {
+    const ok = document.execCommand('copy');
+    log(ok ? 'Room code copied to clipboard.' : `Copy failed — your code is: ${myCode}`, ok ? 'success' : 'warn');
+  } catch (_) {
+    log(`Copy failed — your code is: ${myCode}`, 'warn');
+  } finally {
+    document.body.removeChild(input);
+  }
 }
 
 // ------------------------------------------------------------------
@@ -321,30 +349,37 @@ function initKnob(el) {
   const clamp    = a => Math.max(-45, Math.min(225, a));
   const setAngle = a => { angle = clamp(a); el.style.transform = `rotate(${angle}deg)`; };
 
-  el.addEventListener('mousedown', e => {
-    dragging    = true;
-    startY      = e.clientY;
-    startAngle  = angle;
-    e.preventDefault();
-  });
-
-  document.addEventListener('mousemove', e => {
-    if (dragging) setAngle(startAngle - (e.clientY - startY) * 1.5);
-  });
-
-  document.addEventListener('mouseup', () => { dragging = false; });
-
-  el.addEventListener('touchstart', e => {
-    dragging   = true;
-    startY     = e.touches[0].clientY;
+  const begin = y => {
+    dragging = true;
+    startY = y;
     startAngle = angle;
-  }, { passive: true });
+  };
 
-  document.addEventListener('touchmove', e => {
-    if (dragging) setAngle(startAngle - (e.touches[0].clientY - startY) * 1.5);
-  }, { passive: true });
+  const move = y => {
+    if (dragging) setAngle(startAngle - (y - startY) * 1.5);
+  };
 
-  document.addEventListener('touchend', () => { dragging = false; });
+  const end = () => { dragging = false; };
+
+  if (window.PointerEvent) {
+    el.addEventListener('pointerdown', e => {
+      begin(e.clientY);
+      e.preventDefault();
+    });
+
+    document.addEventListener('pointermove', e => { move(e.clientY); });
+    document.addEventListener('pointerup', end);
+    document.addEventListener('pointercancel', end);
+    return;
+  }
+
+  el.addEventListener('mousedown', e => { begin(e.clientY); e.preventDefault(); });
+  document.addEventListener('mousemove', e => { move(e.clientY); });
+  document.addEventListener('mouseup', end);
+  el.addEventListener('touchstart', e => { begin(e.touches[0].clientY); }, { passive: true });
+  document.addEventListener('touchmove', e => { move(e.touches[0].clientY); }, { passive: true });
+  document.addEventListener('touchend', end);
+  document.addEventListener('touchcancel', end);
 }
 
 // ------------------------------------------------------------------
@@ -398,12 +433,22 @@ async function connectToPeer() {
   setStatus('LINKING', '');
 
   if (pc) { pc.close(); pc = null; }
-  pc = createPeerConnection(peerCode);
+  if (!window.RTCPeerConnection) {
+    log('WebRTC is not available in this browser.', 'error');
+    setStatus('STANDBY', '');
+    return;
+  }
 
-  const offer = await pc.createOffer({ offerToReceiveAudio: true });
-  await pc.setLocalDescription(offer);
-  sendTo(peerCode, { type: 'offer', sdp: pc.localDescription });
-  log('Offer sent, waiting for answer…');
+  try {
+    pc = createPeerConnection(peerCode);
+    const offer = await pc.createOffer({ offerToReceiveAudio: true });
+    await pc.setLocalDescription(offer);
+    sendTo(peerCode, { type: 'offer', sdp: pc.localDescription });
+    log('Offer sent, waiting for answer…');
+  } catch (err) {
+    log(`Failed to start connection: ${err.message}`, 'error');
+    setStatus('STANDBY', '');
+  }
 }
 
 // ------------------------------------------------------------------
@@ -529,19 +574,37 @@ async function handleSignal(msg) {
 
 function bindEvents() {
   // PTT button
-  dom.pttBtn.addEventListener('mousedown',  e => { e.preventDefault(); startPTT(); });
-  dom.pttBtn.addEventListener('mouseup',    e => { e.preventDefault(); stopPTT(); });
-  dom.pttBtn.addEventListener('mouseleave', ()  => { if (isPTT) stopPTT(); });
-  dom.pttBtn.addEventListener('touchstart', e => { e.preventDefault(); startPTT(); }, { passive: false });
-  dom.pttBtn.addEventListener('touchend',   e => { e.preventDefault(); stopPTT(); },  { passive: false });
+  if (window.PointerEvent) {
+    dom.pttBtn.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      pointerId = e.pointerId;
+      startPTT();
+    });
+    dom.pttBtn.addEventListener('pointerup', e => {
+      if (pointerId === null || e.pointerId === pointerId) {
+        e.preventDefault();
+        stopPTT();
+        pointerId = null;
+      }
+    });
+    dom.pttBtn.addEventListener('pointercancel', () => { stopPTT(); pointerId = null; });
+    dom.pttBtn.addEventListener('pointerleave', () => { if (isPTT) stopPTT(); });
+  } else {
+    dom.pttBtn.addEventListener('mousedown',  e => { e.preventDefault(); startPTT(); });
+    dom.pttBtn.addEventListener('mouseup',    e => { e.preventDefault(); stopPTT(); });
+    dom.pttBtn.addEventListener('mouseleave', ()  => { if (isPTT) stopPTT(); });
+    dom.pttBtn.addEventListener('touchstart', e => { e.preventDefault(); startPTT(); }, { passive: false });
+    dom.pttBtn.addEventListener('touchend',   e => { e.preventDefault(); stopPTT(); },  { passive: false });
+    dom.pttBtn.addEventListener('touchcancel',e => { e.preventDefault(); stopPTT(); },  { passive: false });
+  }
 
   // Spacebar shortcut
   document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat) { e.preventDefault(); startPTT(); } });
   document.addEventListener('keyup',   e => { if (e.code === 'Space') stopPTT(); });
 
   // Channel buttons
-  dom.chUp.addEventListener('click',   () => changeChannel(-1));
-  dom.chDown.addEventListener('click', () => changeChannel(1));
+  dom.chUp.addEventListener('click',   () => changeChannel(1));
+  dom.chDown.addEventListener('click', () => changeChannel(-1));
 
   // Connect button
   dom.connectBtn.addEventListener('click', connectToPeer);
