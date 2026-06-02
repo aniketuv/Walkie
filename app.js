@@ -256,7 +256,7 @@ async function startPTT() {
   if (!localStream) {
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('getUserMedia is not available in this browser/context');
+        throw new Error('getUserMedia is not supported in this browser');
       }
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       startLocalAnalysis(localStream);
@@ -329,7 +329,7 @@ function fallbackCopyRoomCode() {
   try {
     const ok = document.execCommand('copy');
     log(ok ? 'Room code copied to clipboard.' : `Copy failed — your code is: ${myCode}`, ok ? 'success' : 'warn');
-  } catch (_) {
+  } catch (err) {
     log(`Copy failed — your code is: ${myCode}`, 'warn');
   } finally {
     document.body.removeChild(input);
@@ -581,21 +581,24 @@ function bindEvents() {
       startPTT();
     });
     dom.pttBtn.addEventListener('pointerup', e => {
-      if (pointerId === null || e.pointerId === pointerId) {
+      if (pointerId !== null && e.pointerId === pointerId) {
         e.preventDefault();
         stopPTT();
         pointerId = null;
       }
     });
     dom.pttBtn.addEventListener('pointercancel', () => { stopPTT(); pointerId = null; });
-    dom.pttBtn.addEventListener('pointerleave', () => { if (isPTT) stopPTT(); });
+    dom.pttBtn.addEventListener('pointerout', () => {
+      if (isPTT) stopPTT();
+      pointerId = null;
+    });
   } else {
     dom.pttBtn.addEventListener('mousedown',  e => { e.preventDefault(); startPTT(); });
     dom.pttBtn.addEventListener('mouseup',    e => { e.preventDefault(); stopPTT(); });
     dom.pttBtn.addEventListener('mouseleave', ()  => { if (isPTT) stopPTT(); });
     dom.pttBtn.addEventListener('touchstart', e => { e.preventDefault(); startPTT(); }, { passive: false });
     dom.pttBtn.addEventListener('touchend',   e => { e.preventDefault(); stopPTT(); },  { passive: false });
-    dom.pttBtn.addEventListener('touchcancel',e => { e.preventDefault(); stopPTT(); },  { passive: false });
+    dom.pttBtn.addEventListener('touchcancel', e => { e.preventDefault(); stopPTT(); },  { passive: false });
   }
 
   // Spacebar shortcut

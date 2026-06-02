@@ -415,7 +415,6 @@ body {
   cursor: pointer;
   position: relative;
   user-select: none;
-  touch-action: none;
 }
 
 .knob::after {
