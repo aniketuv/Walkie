@@ -1,0 +1,739 @@
+/* =========================================================
+   WebTalkie — style.css
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   Custom properties
+   --------------------------------------------------------- */
+:root {
+  --olive:        #4a5240;
+  --olive-light:  #6b7560;
+  --olive-dark:   #2e3428;
+  --amber:        #d4820a;
+  --amber-bright: #f5a623;
+  --amber-glow:   rgba(212, 130, 10, 0.4);
+  --red:          #c0392b;
+  --green:        #27ae60;
+  --green-glow:   rgba(39, 174, 96, 0.5);
+  --steel:        #8a9080;
+  --bg:           #1a1d16;
+  --panel:        #252820;
+  --groove:       #1c1f18;
+  --text:         #c8cfc0;
+  --screen-bg:    #0d1208;
+  --screen-text:  #7dff5a;
+}
+
+/* ---------------------------------------------------------
+   Reset & base
+   --------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 20% 50%, rgba(74, 82, 64, 0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 20%, rgba(212, 130, 10, 0.05) 0%, transparent 50%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: 'Share Tech Mono', monospace;
+  color: var(--text);
+}
+
+/* ---------------------------------------------------------
+   Noise overlay
+   --------------------------------------------------------- */
+.noise {
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------------------------------------------------------
+   Layout wrapper
+   --------------------------------------------------------- */
+.device-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+  max-width: 440px;
+}
+
+/* ---------------------------------------------------------
+   Header bar
+   --------------------------------------------------------- */
+.header-bar {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 16px;
+  background: var(--olive-dark);
+  border: 1px solid var(--olive);
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--steel);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.brand {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--amber);
+  letter-spacing: 0.2em;
+}
+
+/* ---------------------------------------------------------
+   Device body
+   --------------------------------------------------------- */
+.device {
+  position: relative;
+  width: 100%;
+  background: linear-gradient(160deg, #2e3428 0%, #252820 40%, #1e211a 100%);
+  border-radius: 12px 12px 40px 40px;
+  border: 1px solid var(--olive);
+  box-shadow:
+    0 0 0 1px var(--olive-dark),
+    0 8px 40px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.device::before,
+.device::after {
+  content: '✦';
+  position: absolute;
+  top: 12px;
+  font-size: 8px;
+  color: var(--olive);
+}
+
+.device::before { left: 14px; }
+.device::after  { right: 14px; }
+
+/* ---------------------------------------------------------
+   Antenna
+   --------------------------------------------------------- */
+.antenna {
+  position: absolute;
+  top: -50px;
+  right: 30px;
+  width: 8px;
+  height: 55px;
+  background: linear-gradient(to top, var(--olive), var(--steel));
+  border-radius: 4px 4px 0 0;
+  border: 1px solid var(--olive);
+}
+
+.antenna::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--amber);
+  box-shadow: 0 0 6px var(--amber);
+}
+
+/* ---------------------------------------------------------
+   Side stripe
+   --------------------------------------------------------- */
+.side-stripe {
+  position: absolute;
+  left: 0;
+  top: 80px;
+  bottom: 60px;
+  width: 5px;
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--amber)  0px,
+    var(--amber)  6px,
+    transparent   6px,
+    transparent  10px
+  );
+  opacity: 0.6;
+}
+
+/* ---------------------------------------------------------
+   Speaker grille
+   --------------------------------------------------------- */
+.speaker-grille {
+  height: 60px;
+  background: var(--groove);
+  margin: 16px 20px 0;
+  border-radius: 6px;
+  border: 1px solid var(--olive-dark);
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 3px;
+  padding: 8px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.speaker-dot {
+  background: var(--olive-dark);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+  transition: background 0.05s;
+}
+
+.speaker-grille.active .speaker-dot {
+  animation: grille-pulse 0.1s ease-in-out infinite alternate;
+}
+
+@keyframes grille-pulse {
+  from {
+    background: var(--olive-dark);
+  }
+  to {
+    background: var(--olive-light);
+    box-shadow: 0 0 3px var(--amber-glow);
+  }
+}
+
+/* ---------------------------------------------------------
+   LCD Screen
+   --------------------------------------------------------- */
+.screen {
+  position: relative;
+  margin: 14px 20px;
+  background: var(--screen-bg);
+  border: 2px solid var(--olive-dark);
+  border-radius: 6px;
+  padding: 12px 16px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 20px rgba(0, 0, 0, 0.8),
+    0 0 10px rgba(125, 255, 90, 0.05);
+}
+
+.screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.15) 2px,
+    rgba(0, 0, 0, 0.15) 4px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.screen-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.screen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.screen-row:last-child {
+  margin-bottom: 0;
+}
+
+.screen-label {
+  font-size: 10px;
+  color: rgba(125, 255, 90, 0.4);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.screen-value {
+  font-size: 13px;
+  color: var(--screen-text);
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 8px rgba(125, 255, 90, 0.6);
+}
+
+.channel-display {
+  text-align: center;
+  margin: 8px 0 4px;
+}
+
+.channel-num {
+  font-family: 'Oswald', sans-serif;
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.05em;
+  color: var(--screen-text);
+  text-shadow:
+    0 0 20px rgba(125, 255, 90, 0.8),
+    0 0 40px rgba(125, 255, 90, 0.3);
+}
+
+.channel-label {
+  font-size: 10px;
+  color: rgba(125, 255, 90, 0.4);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------
+   Status dot
+   --------------------------------------------------------- */
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  background: var(--red);
+  box-shadow: 0 0 6px var(--red);
+  animation: blink 1.5s ease-in-out infinite;
+}
+
+.status-dot.connected {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green-glow);
+  animation: none;
+}
+
+.status-dot.transmitting {
+  background: var(--amber);
+  box-shadow: 0 0 10px var(--amber-glow);
+  animation: fast-blink 0.3s ease-in-out infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+@keyframes fast-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+/* ---------------------------------------------------------
+   Signal bars
+   --------------------------------------------------------- */
+.signal-bars {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+.signal-bar {
+  width: 5px;
+  background: rgba(125, 255, 90, 0.2);
+  border-radius: 1px;
+}
+
+.signal-bar:nth-child(1) { height: 5px; }
+.signal-bar:nth-child(2) { height: 9px; }
+.signal-bar:nth-child(3) { height: 13px; }
+.signal-bar:nth-child(4) { height: 17px; }
+
+.signal-bar.lit {
+  background: var(--screen-text);
+  box-shadow: 0 0 4px rgba(125, 255, 90, 0.6);
+}
+
+/* ---------------------------------------------------------
+   Volume meter (JS-populated bars)
+   --------------------------------------------------------- */
+.vol-meter {
+  display: flex;
+  gap: 2px;
+  align-items: flex-end;
+  height: 20px;
+}
+
+.vol-bar {
+  width: 6px;
+  border-radius: 2px 2px 0 0;
+  background: rgba(125, 255, 90, 0.1);
+  height: 4px;
+  transition: height 0.05s, background 0.05s;
+}
+
+/* ---------------------------------------------------------
+   Controls row (knobs + channel buttons)
+   --------------------------------------------------------- */
+.controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 20px;
+  gap: 12px;
+}
+
+.knob-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.knob-label {
+  font-size: 9px;
+  color: var(--steel);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.knob {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #4a5240, #1c1f18);
+  border: 2px solid var(--olive);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  position: relative;
+  user-select: none;
+}
+
+.knob::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 8px;
+  background: var(--amber);
+  border-radius: 2px;
+  box-shadow: 0 0 4px var(--amber-glow);
+}
+
+.channel-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ch-btn {
+  padding: 4px 10px;
+  background: var(--groove);
+  border: 1px solid var(--olive-dark);
+  border-radius: 3px;
+  color: var(--steel);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  transition: background 0.1s, color 0.1s;
+}
+
+.ch-btn:hover  { background: var(--olive-dark); color: var(--text); }
+.ch-btn:active { background: var(--olive); color: var(--amber); }
+
+/* ---------------------------------------------------------
+   PTT button
+   --------------------------------------------------------- */
+.ptt-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px 24px;
+}
+
+.ptt-outer {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, var(--olive), var(--olive-dark));
+  border: 3px solid var(--olive-light);
+  padding: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  transition: transform 0.1s, box-shadow 0.1s, border-color 0.1s;
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ptt-outer.pressing {
+  transform: scale(0.96) translateY(2px);
+  border-color: var(--amber);
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.6),
+    inset 0 2px 8px rgba(0, 0, 0, 0.4),
+    0 0 30px var(--amber-glow);
+}
+
+.ptt-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 35%, #3d4536, #1e221a);
+  border: 2px solid var(--olive-dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.ptt-icon {
+  font-size: 36px;
+  line-height: 1;
+  filter: drop-shadow(0 0 6px rgba(212, 130, 10, 0.3));
+  transition: filter 0.1s;
+}
+
+.ptt-outer.pressing .ptt-icon {
+  filter: drop-shadow(0 0 12px var(--amber));
+}
+
+.ptt-text {
+  font-family: 'Oswald', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  color: var(--steel);
+  text-transform: uppercase;
+  transition: color 0.1s;
+}
+
+.ptt-outer.pressing .ptt-text {
+  color: var(--amber);
+}
+
+.ptt-hint {
+  font-size: 10px;
+  color: rgba(138, 144, 128, 0.6);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------
+   Connection panel
+   --------------------------------------------------------- */
+.connect-panel {
+  width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--olive);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.connect-heading {
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  color: var(--amber);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.room-code-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--groove);
+  border: 1px solid var(--olive-dark);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+
+.room-code-label {
+  font-size: 10px;
+  color: var(--steel);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.room-code-value {
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  color: var(--amber);
+  text-shadow: 0 0 10px var(--amber-glow);
+}
+
+.copy-btn {
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--olive);
+  border-radius: 3px;
+  color: var(--steel);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+  transition: border-color 0.1s, color 0.1s, background 0.1s;
+}
+
+.copy-btn:hover  { border-color: var(--amber); color: var(--amber); }
+.copy-btn:active { background: var(--amber); color: var(--bg); }
+
+.connect-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.connect-input {
+  flex: 1;
+  background: var(--groove);
+  border: 1px solid var(--olive-dark);
+  border-radius: 4px;
+  padding: 8px 12px;
+  color: var(--screen-text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.connect-input:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 8px var(--amber-glow);
+}
+
+.connect-input::placeholder {
+  color: rgba(125, 255, 90, 0.25);
+}
+
+.connect-btn {
+  padding: 8px 16px;
+  background: var(--amber);
+  border: 1px solid var(--amber-bright);
+  border-radius: 4px;
+  color: var(--bg);
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.connect-btn:hover { background: var(--amber-bright); }
+
+/* ---------------------------------------------------------
+   Log box
+   --------------------------------------------------------- */
+.log-box {
+  background: var(--screen-bg);
+  border: 1px solid var(--olive-dark);
+  border-radius: 4px;
+  padding: 8px 10px;
+  height: 80px;
+  overflow-y: auto;
+  font-size: 11px;
+  color: rgba(125, 255, 90, 0.5);
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+
+.log-box::-webkit-scrollbar       { width: 4px; }
+.log-box::-webkit-scrollbar-track { background: var(--groove); }
+.log-box::-webkit-scrollbar-thumb { background: var(--olive); border-radius: 2px; }
+
+.log-entry         { margin-bottom: 2px; }
+.log-entry.info    { color: rgba(125, 255, 90, 0.5); }
+.log-entry.success { color: var(--green); }
+.log-entry.warn    { color: var(--amber); }
+.log-entry.error   { color: var(--red); }
+
+/* ---------------------------------------------------------
+   Developer credit footer
+   --------------------------------------------------------- */
+.credit {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+  padding: 14px 16px;
+  border-top: 1px solid var(--olive-dark);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--steel);
+}
+
+.credit-label {
+  color: rgba(138, 144, 128, 0.5);
+}
+
+.credit-name {
+  color: var(--amber);
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-shadow: 0 0 8px var(--amber-glow);
+}
+
+.credit-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.credit-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  background: var(--groove);
+  border: 1px solid var(--olive-dark);
+  border-radius: 3px;
+  color: var(--steel);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.credit-link svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.credit-link:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+  background: var(--olive-dark);
+}
+
+.credit-link:nth-child(2):hover { color: #0a66c2; border-color: #0a66c2; }
+.credit-link:nth-child(3):hover { color: #e1306c; border-color: #e1306c; }
